@@ -1,0 +1,126 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site, profile } from '../../data/site';
+import { locales, useT, type Locale } from '../../i18n/ui';
+import { getProjects, slugOf } from '../../lib';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Locale;
+const t = useT(lang);
+const me = profile[lang];
+const projects = await getProjects(lang);
+const featured = projects.find((p) => p.data.featured) ?? projects[0];
+const rest = projects.filter((p) => p !== featured);
+const href = (p: (typeof projects)[number]) => `/${lang}/projects/${slugOf(p)}/`;
+const idx = (p: (typeof projects)[number]) => String(projects.indexOf(p) + 1).padStart(2, '0');
+const f = featured.data;
+const site_ = f.links[0];
+---
+<Base lang={lang} description={`${me.role} — ${me.intro}`}>
+  <section class="intro">
+    <div class="wrap">
+      <div class="hud label">
+        <span><b class="num" data-utc>UTC</b><small class="num" data-utc-date></small></span>
+        <span><b class="num" data-dec>DEC</b><small>{me.hudSun}</small></span>
+      </div>
+      <h1>{me.intro}</h1>
+      <p class="focus label">{me.role} · {me.focus}</p>
+      <div class="hud bottom label">
+        <span><small>{me.coords}</small><b>{me.location}</b></span>
+        <span><small>{me.status[0]}</small><b>{me.status[1]}</b></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="featured" id="work">
+    <div class="wrap">
+      <a class="featured-link" href={href(featured)} aria-label={`${f.title} — ${t('home.readCase')}`}>
+        <div class="stage">
+          {f.video
+            ? <video src={f.video} poster={f.poster ?? f.cover} autoplay muted loop playsinline preload="metadata" data-ambient></video>
+            : f.cover && <img src={f.cover} alt={f.coverAlt ?? f.title} />}
+        </div>
+        <div class="featured-meta label">
+          <span class="dot">{idx(featured)} · {t('home.featured')}</span>
+          <span>{t(`kind.${f.kind}`)}{f.year && ` · ${f.year}`}</span>
+        </div>
+        <div class="featured-body">
+          <div>
+            <h2>{f.title}</h2>
+            <p class="tagline">{f.tagline}</p>
+          </div>
+          <div>
+            <p class="summary">{f.summary}</p>
+            <div class="actions">
+              <span class="btn solid">{t('home.readCase')} →</span>
+            </div>
+          </div>
+        </div>
+      </a>
+      {f.stats.length > 0 && (
+        <dl class="stats">{f.stats.map((s) => <div><dt class="label">{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
+      )}
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head label"><span>{t('home.more')}</span><span class="num">{idx(rest[0])}–{idx(rest[rest.length - 1])}</span></div>
+      {rest.map((p) => (
+        <a class="work-item" href={href(p)}>
+          <span class="idx label num">{idx(p)}</span>
+          <div>
+            <span class="label">{t(`kind.${p.data.kind}`)}{p.data.year && ` · ${p.data.year}`}</span>
+            <h3>{p.data.title}</h3>
+            <p class="tagline">{p.data.tagline}</p>
+            <ul class="tags label">{p.data.tags.map((tag) => <li>{tag}</li>)}</ul>
+          </div>
+          <div>
+            <p class="summary">{p.data.summary}</p>
+            {p.data.stats.length > 0 && (
+              <dl class="stats">{p.data.stats.map((s) => <div><dt class="label">{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
+            )}
+            {p.data.stats.length === 0 && p.data.cover && <img class="thumb" src={p.data.cover} alt={p.data.coverAlt ?? p.data.title} loading="lazy" />}
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="section-head label"><span>{t('home.about')}</span><span>{site.fullName}</span></div>
+      <div class="about">
+        <p class="lead">{me.about[0]}</p>
+        <div class="rest">
+          {me.about.slice(1).map((p) => <p>{p}</p>)}
+          <p><a class="btn" href={`/${lang}/about/`}>{t('about.more')} →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="section-head label"><span>{t('home.contact')}</span><span>{me.location}</span></div>
+      <div class="contact">
+        <a class="btn solid lower" href={`mailto:${site.email}`}>{site.email}</a>
+        {site.links.map((l) => <a class="btn" href={l.url} rel="me noopener" target="_blank">{l.label} ↗</a>)}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    // Ambient film: respect reduced motion, and don't decode while off screen.
+    (function () {
+      var v = document.querySelector('[data-ambient]');
+      if (!v) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); return; }
+      new IntersectionObserver(function (es) {
+        es.forEach(function (e) { e.isIntersecting ? v.play().catch(function () {}) : v.pause(); });
+      }, { threshold: 0.15 }).observe(v);
+    })();
+  </script>
+</Base>

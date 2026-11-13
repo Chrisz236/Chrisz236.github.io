@@ -1,0 +1,34 @@
+---
+// Root: pick a language. Saved choice wins, then the browser's preferred languages, then English.
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Chris Zhang</title>
+    <meta name="robots" content="noindex" />
+    <link rel="alternate" hreflang="en" href="/en/" />
+    <link rel="alternate" hreflang="zh-Hans" href="/zh/" />
+    <script is:inline>
+      (function () {
+        var lang = null;
+        try { lang = localStorage.getItem('lang'); } catch (_) {}
+        if (lang !== 'en' && lang !== 'zh') {
+          lang = 'en';
+          var prefs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+          for (var i = 0; i < prefs.length; i++) {
+            var p = String(prefs[i]).toLowerCase();
+            if (p.indexOf('zh') === 0) { lang = 'zh'; break; }
+            if (p.indexOf('en') === 0) { lang = 'en'; break; }
+          }
+        }
+        try { if (document.referrer) sessionStorage.setItem('ref', document.referrer); } catch (_) {}
+        location.replace('/' + lang + '/' + location.search + location.hash);
+      })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=/en/" /></noscript>
+  </head>
+  <body>
+    <p><a href="/en/">English</a> · <a href="/zh/" lang="zh-Hans">中文</a></p>
+  </body>
+</html>

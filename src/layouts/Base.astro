@@ -1,0 +1,101 @@
+---
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { site } from '../data/site';
+import { htmlLang, locales, localeName, otherLocale, switchPath, useT, type Locale } from '../i18n/ui';
+
+interface Props {
+  lang: Locale;
+  title?: string;
+  description: string;
+  image?: string;
+}
+const { lang, title, description, image = '/media/pocketearth/teaser-poster.jpg' } = Astro.props;
+const t = useT(lang);
+const other = otherLocale(lang);
+const path = Astro.url.pathname;
+const pageTitle = title ? `${title} — ${site.name}` : site.name;
+const abs = (p: string) => new URL(p, Astro.site).href;
+---
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050607" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={abs(path)} />
+    {locales.map((l) => <link rel="alternate" hreflang={htmlLang[l]} href={abs(switchPath(path, l))} />)}
+    <link rel="alternate" hreflang="x-default" href={abs(switchPath(path, 'en'))} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={abs(path)} />
+    <meta property="og:image" content={abs(image)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {import.meta.env.PROD && (
+      <Fragment>
+        <script is:inline>
+          // The root page redirects to /en/ or /zh/, which would hide where the visitor came from; it hands the original referrer over here.
+          window.goatcounter = { referrer: function () {
+            var r = null;
+            try { r = sessionStorage.getItem('ref'); sessionStorage.removeItem('ref'); } catch (_) {}
+            return r || document.referrer;
+          } };
+        </script>
+        <script is:inline data-goatcounter="https://chrisz236.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+      </Fragment>
+    )}
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand label" href={`/${lang}/`}><b>{site.name}</b></a>
+        <nav class="nav label">
+          <a href={`/${lang}/#work`}>{t('nav.work')}</a>
+          <a href={`/${lang}/about/`}>{t('nav.about')}</a>
+          <a href={`/${lang}/#contact`}>{t('nav.contact')}</a>
+          <a class="lang" href={switchPath(path, other)} hreflang={htmlLang[other]} lang={htmlLang[other]}
+            data-set-lang={other} aria-label={t('switch.label')}>{localeName[other]}</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap label">
+        <span>© {new Date().getFullYear()} {site.fullName}</span>
+        <span class="num" data-utc></span>
+        <a href={`mailto:${site.email}`} style="text-transform:none">{site.email}</a>
+      </div>
+    </footer>
+    <script is:inline>
+      // Remember an explicit language choice; the root page reads it before falling back to the browser language.
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('[data-set-lang]');
+        if (!a) return;
+        try { localStorage.setItem('lang', a.getAttribute('data-set-lang')); } catch (_) {}
+      });
+      // Instrument readouts: real UTC, and the Sun's declination for today (approximation, ±0.5°).
+      (function () {
+        var M = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        function p(n) { return String(n).padStart(2, '0'); }
+        function tick() {
+          var d = new Date();
+          var time = 'UTC ' + p(d.getUTCHours()) + ':' + p(d.getUTCMinutes()) + ':' + p(d.getUTCSeconds());
+          var date = p(d.getUTCDate()) + ' ' + M[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+          var doy = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5;
+          var dec = -23.44 * Math.cos((2 * Math.PI / 365) * (doy + 10));
+          var decS = 'DEC ' + (dec < 0 ? '−' : '+') + Math.abs(dec).toFixed(1) + '°';
+          document.querySelectorAll('[data-utc]').forEach(function (el) { el.textContent = time; });
+          document.querySelectorAll('[data-utc-date]').forEach(function (el) { el.textContent = date; });
+          document.querySelectorAll('[data-dec]').forEach(function (el) { el.textContent = decS; });
+        }
+        tick(); setInterval(tick, 1000);
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,55 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site, profile } from '../../data/site';
+import { locales, useT, type Locale } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Locale;
+const t = useT(lang);
+const me = profile[lang];
+const wide = '/media/about/chris-wide.jpg';
+const tall = '/media/about/chris-portrait.jpg';
+---
+<Base lang={lang} title={t('nav.about')} description={`${site.fullName} — ${me.role}. ${me.about[0]}`} image={wide}>
+  <article class="about-page">
+    <header class="project-head">
+      <div class="wrap">
+        <p class="kicker label"><span class="dot">{t('home.about')}</span></p>
+        <h1 class="long">{site.fullName}</h1>
+        <p class="tagline">{me.role}</p>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <figure class="portrait">
+        <!-- Same frame, two crops: the tight portrait on phones, the wide one with the monitor everywhere else. -->
+        <picture>
+          <source media="(max-width: 820px)" srcset={tall} width="864" height="1080" />
+          <img src={wide} alt={me.photoAlt} width="1616" height="1080" fetchpriority="high" />
+        </picture>
+        <figcaption class="caption">{me.photoCaption}</figcaption>
+      </figure>
+
+      <section class="overview">
+        <div>
+          <p class="summary">{me.about[0]}</p>
+          <div class="more">{me.about.slice(1).map((p) => <p>{p}</p>)}</div>
+        </div>
+        <dl class="facts">
+          <div><dt class="label">{t('about.role')}</dt><dd>{me.role}</dd></div>
+          <div><dt class="label">{t('about.focus')}</dt><dd>{me.focus}</dd></div>
+          <div><dt class="label">{t('about.now')}</dt><dd>{me.status.join(' · ')}</dd></div>
+          <div><dt class="label">{t('about.based')}</dt><dd>{me.location} · <span class="num">{me.coords}</span></dd></div>
+          <div><dt class="label">{t('about.email')}</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+        </dl>
+      </section>
+
+      <div class="contact">
+        <a class="btn solid" href={`/${lang}/#work`}>{t('project.back')} →</a>
+        {site.links.map((l) => <a class="btn" href={l.url} rel="me noopener" target="_blank">{l.label} ↗</a>)}
+      </div>
+    </div>
+  </article>
+</Base>

@@ -1,20 +1,18 @@
-# Ignore the contents of the _site directory and other cache directories
-_site/
-.sass-cache/
-
-# Ignore the directory for local files during development
-local/
-
-# Ignore the Gemfile that is generated
-Gemfile.lock
-
-# Ignore files created by npm
-node_modules
-package-lock.json
-
-# Ignore the vendor file at root level and bundle for alternative installation
-/vendor/
-.bundle/
-
-# Ignore folders related to IDEs
+node_modules/
+dist/
+.astro/
+.DS_Store
 .vscode/
+
+# Private reference material — never publish
+Profile.pdf
+SALVAGED.md
+
+# Raw source recordings and drafts — too large / not for publishing
+/*.MP4
+/*.mp4
+/*.MOV
+/pocketpi-and-play.md
+
+# Original photo drops — published copies live in public/media/about/
+/IMG_*.JPG

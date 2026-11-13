@@ -1,0 +1,116 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { locales, useT, type Locale } from '../../../i18n/ui';
+import { getProjects, slugOf } from '../../../lib';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of locales) {
+    const projects = await getProjects(lang);
+    projects.forEach((project, i) => {
+      paths.push({
+        params: { lang, slug: slugOf(project) },
+        props: { project, index: i + 1, next: projects[(i + 1) % projects.length] },
+      });
+    });
+  }
+  return paths;
+}
+const lang = Astro.params.lang as Locale;
+const { project, index, next } = Astro.props;
+const t = useT(lang);
+const d = project.data;
+const { Content, headings } = await render(project);
+const hasBody = (project.body ?? '').trim().length > 0;
+// "01. The Spark: an idea…" → "01. The Spark"
+const toc = headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text.split(/[:：]/)[0].trim() }));
+const showToc = toc.length >= 5;
+---
+<Base lang={lang} title={d.title} description={d.summary} image={d.poster ?? d.cover}>
+  <article>
+    <header class="project-head">
+      <div class="wrap">
+        <a class="back label" href={`/${lang}/#work`}>← {t('project.back')}</a>
+        <p class="kicker label"><span class="dot">{String(index).padStart(2, '0')} · {t(`kind.${d.kind}`)}{d.year && ` · ${d.year}`}</span></p>
+        <h1 class:list={{ long: d.title.length > 14 }}>{d.title}</h1>
+        <p class="tagline">{d.tagline}</p>
+        {d.links.length > 0 && (
+          <div class="actions">
+            {d.links.map((l, i) => <a class:list={['btn', 'lower', { solid: i === 0 }]} href={l.url} target="_blank" rel="noopener">{l.label} ↗</a>)}
+          </div>
+        )}
+      </div>
+    </header>
+
+    {d.cover && <div class="bleed"><img src={d.cover} alt={d.coverAlt ?? d.title} /></div>}
+
+    <div class="wrap">
+      <section class="overview" id="overview">
+        <div>
+          <p class="summary">{d.summary}</p>
+          <ul class="tags label">{d.tags.map((tag) => <li>{tag}</li>)}</ul>
+        </div>
+        {d.facts.length > 0 && (
+          <dl class="facts">{d.facts.map((f) => <div><dt class="label">{f.label}</dt><dd>{f.value}</dd></div>)}</dl>
+        )}
+      </section>
+      {d.stats.length > 0 && (
+        <div class="overview-stats">
+          <dl class="stats">{d.stats.map((s) => <div><dt class="label">{s.label}</dt><dd>{s.value}</dd></div>)}</dl>
+        </div>
+      )}
+      {d.video && (
+        <section class="film">
+          <video src={d.video} poster={d.poster} controls playsinline preload="metadata"></video>
+          {d.videoCaption && <p class="caption">{d.videoCaption}</p>}
+        </section>
+      )}
+
+      <div class:list={['case', { 'no-toc': !showToc }]}>
+        {showToc && (
+          <nav class="toc label" aria-label={t('project.contents')}>
+            <span>{t('project.contents')}</span>
+            <ol>
+              {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+            </ol>
+          </nav>
+        )}
+        {hasBody ? <div class="prose"><Content /></div> : <p class="pending label">{t('project.pending')}</p>}
+      </div>
+    </div>
+  </article>
+
+  <nav class="next">
+    <div class="wrap">
+      <a href={`/${lang}/projects/${slugOf(next)}/`}>
+        <span class="label">{t('project.next')}</span>
+        <strong>{next.data.title} →</strong>
+      </a>
+    </div>
+  </nav>
+
+  <dialog class="zoom"><img alt="" /></dialog>
+  <script is:inline>
+    (function () {
+      // Click a figure to inspect it at full size.
+      var dlg = document.querySelector('dialog.zoom'), big = dlg.querySelector('img');
+      document.querySelectorAll('.prose img').forEach(function (img) {
+        img.loading = 'lazy';
+        img.addEventListener('click', function () { big.src = img.currentSrc || img.src; big.alt = img.alt; dlg.showModal(); });
+      });
+      dlg.addEventListener('click', function () { dlg.close(); });
+
+      // Mark the section being read in the contents rail.
+      var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+      if (!links.length) return;
+      var heads = links.map(function (a) { return document.getElementById(decodeURIComponent(a.hash.slice(1))); });
+      function mark() {
+        var cur = 0;
+        heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < 140) cur = i; });
+        links.forEach(function (a, i) { a.classList.toggle('active', i === cur); });
+      }
+      addEventListener('scroll', mark, { passive: true }); mark();
+    })();
+  </script>
+</Base>
