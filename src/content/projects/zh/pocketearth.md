@@ -11,7 +11,7 @@ stats:
   - { value: "318", label: 次提交，13 天 }
   - { value: "186", label: 位公测用户 }
   - { value: "60 fps", label: "在 Raspberry Pi Zero 2 W 和三块 Mac 屏幕上" }
-  - { value: "1.0", label: 已提交 App Store，定于 12 月 1 日发布 }
+  - { value: "1.0", label: 12 月 1 日起已上架 Mac App Store }
 facts:
   - { label: 项目周期, value: "2026 年 10 月至今。首个提交 10 月 31 日；13 天内 318 次提交，从空仓库到 App Store 提审。" }
   - { label: 运行平台, value: "Raspberry Pi Zero 2 W、macOS（Apple silicon）" }
@@ -19,12 +19,13 @@ facts:
   - { label: 我的角色, value: "产品构想、创意指导、交互设计、AI 开发工作流设计、视觉验收、产品迭代及发布推广" }
   - { label: 技术栈, value: "C、OpenGL ES 2.0、Objective-C、Metal、Python、Claude Code、Cloudflare R2 / Workers、GitHub Actions" }
 links:
+  - { label: Mac App Store, url: "https://apps.apple.com/app/apple-store/id6830884641?pt=129743592&mt=12&ct=website-zh" }
   - { label: pocketearth.app, url: "https://pocketearth.app" }
 cover: /media/pocketearth/01-hero.jpg
 coverAlt: PocketEarth on a MacBook Pro
-video: /media/pocketearth/teaser-zh.mp4
-poster: /media/pocketearth/teaser-poster.jpg
-videoCaption: 公测预告片（2026-11-05）。
+video: /media/pocketearth/launch-zh.mp4
+poster: /media/pocketearth/launch-poster.jpg
+videoCaption: 1.0 宣传片——现已上架 Mac App Store。
 ---
 
 ## 01. The Spark：一个从意外中诞生的想法
@@ -289,7 +290,7 @@ Mac 初版接入的实时云图分辨率约为 2K，凑近看不如静态的 8K 
 | **实时数据中继** | 整合 NOAA、ECMWF、CelesTrak 数据源，CDN 分发、缓存回退与健康检查 |
 | **产品与交互控制** | Zen / Chronometer 模式、多显示器独立控制、节能开关、中英双语 |
 | **公开测试** | 11 月 5 日开放公开 TestFlight，截至 11 月 10 日共 186 位测试者 |
-| **App Store 发行** | 1.0（build 9）于 11 月 10 日提交审核，定于 12 月 1 日发布；免费，无账号，不收集数据 |
+| **App Store 发行** | 1.0（build 9）于 11 月 10 日提交审核，12 月 1 日正式上架；免费，无账号，不收集数据 |
 | **品牌与宣发** | 独立产品官网、中英双语预告片与 1.0 宣传片、多平台社区发布与反馈闭环 |
 
 这些数字还不能等同于商业成功或长期留存，但它们记录了一个微小的灵感是如何一步步走完硬件原型、图形攻坚、视觉打磨、数据基建、公开测试直至上架筹备的全流程。回顾整个周期，我的价值并不在于亲手敲下了多少行代码，而在于始终清晰地锚定产品的审美边界、发现当前画面与理想预期之间的落差，并带着项目跨过一个又一个工程路障。

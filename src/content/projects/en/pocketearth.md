@@ -11,7 +11,7 @@ stats:
   - { value: "318", label: commits in 13 days }
   - { value: "186", label: public beta testers }
   - { value: "60 fps", label: "on a Raspberry Pi Zero 2 W and on three Mac displays" }
-  - { value: "1.0", label: "submitted to the App Store, release set for December 1" }
+  - { value: "1.0", label: "live on the Mac App Store since December 1" }
 facts:
   - { label: Timeline, value: "October 2026 – present. First commit on October 31; 318 commits in 13 days, from an empty repository to App Store submission." }
   - { label: Platforms, value: "Raspberry Pi Zero 2 W, macOS (Apple silicon)" }
@@ -19,12 +19,13 @@ facts:
   - { label: My role, value: "Product concept, creative direction, interaction design, AI development workflow, visual acceptance, iteration, launch and marketing" }
   - { label: Stack, value: "C, OpenGL ES 2.0, Objective-C, Metal, Python, Claude Code, Cloudflare R2 / Workers, GitHub Actions" }
 links:
+  - { label: Mac App Store, url: "https://apps.apple.com/app/apple-store/id6830884641?pt=129743592&mt=12&ct=website-en" }
   - { label: pocketearth.app, url: "https://pocketearth.app" }
 cover: /media/pocketearth/01-hero.jpg
 coverAlt: PocketEarth on a MacBook Pro
-video: /media/pocketearth/teaser-en.mp4
-poster: /media/pocketearth/teaser-poster.jpg
-videoCaption: Public beta teaser (2026-11-05).
+video: /media/pocketearth/launch-en.mp4
+poster: /media/pocketearth/launch-poster.jpg
+videoCaption: 1.0 launch film — now on the Mac App Store.
 ---
 
 ## 01. The Spark: an idea that started by accident
@@ -288,7 +289,7 @@ As of November 12, 2026, PocketEarth has grown from a chance experiment on a 2.8
 | **Live data relay** | NOAA, ECMWF and CelesTrak sources; CDN delivery, cache fallback and health checks |
 | **Product and controls** | Zen / Chronometer modes, per-display control, an Energy Saver switch, English and Simplified Chinese |
 | **Public beta** | Public TestFlight link opened November 5; 186 testers by November 10 |
-| **App Store** | 1.0 (build 9) submitted for review on November 10, release set for December 1; free, no account, no data collected |
+| **App Store** | 1.0 (build 9) submitted for review on November 10, released on December 1; free, no account, no data collected |
 | **Brand and launch** | Product website, a teaser and a launch film in two languages, posts across several communities and a feedback loop |
 
 These numbers do not amount to commercial success or long-term retention. They do record how a small idea went through a hardware prototype, graphics work, visual refinement, data infrastructure, public testing and release preparation. Looking back, my contribution was not the number of lines I typed. It was keeping the product's aesthetic boundaries clear, seeing the gap between the current picture and the intended one, and carrying the project past one engineering obstacle after another.
